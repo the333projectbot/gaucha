@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaucha — Dashboard Financiero</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Courier+Prime:wght@400;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:        #0e0b08;
+  --bg2:       #15110c;
+  --bg3:       #1c1610;
+  --border:    rgba(180,130,70,0.18);
+  --text:      #e8dcc8;
+  --muted:     #8a7a60;
+  --accent:    #c8882a;     /* ember orange */
+  --accent2:   #7a3b1e;     /* deep fire */
+  --green:     #7eab84;
+  --red:       #c25a4a;
+  --wine:      #7a3550;
+  --earth:     #8b6340;
+  --smoke:     #4a4540;
+  --gold:      #c8a055;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Jost',sans-serif;
+  font-weight:300;
+  font-size:13px;
+  min-height:100vh;
+}
+
+/* HEADER */
+.header{
+  background: linear-gradient(180deg, #0a0804 0%, var(--bg) 100%);
+  border-bottom:1px solid var(--border);
+  padding:28px 40px 20px;
+  position:relative;
+  overflow:hidden;
+}
+.header::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(200,136,42,0.06) 0%, transparent 60%);
+  pointer-events:none;
+}
+.header-inner{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;position:relative}
+.brand{line-height:1}
+.brand-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:42px;
+  font-weight:300;
+  letter-spacing:8px;
+  color:var(--text);
+  text-transform:uppercase;
+}
+.brand-sub{
+  font-family:'Courier Prime',monospace;
+  font-size:9px;
+  letter-spacing:4px;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-top:4px;
+}
+.header-kpis{display:flex;gap:32px;align-items:flex-end}
+.hkpi{text-align:right}
+.hkpi-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;
+  font-weight:600;
+  letter-spacing:1px;
+}
+.hkpi-label{
+  font-family:'Courier Prime',monospace;
+  font-size:8px;
+  letter-spacing:3px;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-top:2px;
+}
+.pos{color:var(--green)}
+.neg{color:var(--red)}
+.warn{color:var(--accent)}
+
+/* NAV */
+nav{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:0 40px;
+  display:flex;
+  gap:0;
+  overflow-x:auto;
+}
+nav::-webkit-scrollbar{height:2px}
+nav::-webkit-scrollbar-thumb{background:var(--border)}
+.tab{
+  font-family:'Courier Prime',monospace;
+  font-size:9px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--muted);
+  padding:14px 20px;
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;
+  transition:all .2s;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* MAIN */
+main{padding:32px 40px;max-width:1400px;margin:0 auto}
+
+/* SECTIONS */
+.section{display:none}
+.section.active{display:block}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-21{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.grid-12{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  padding:20px 18px;
+  position:relative;
+  overflow:hidden;
+}
+.kpi::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;width:2px;height:100%;
+  background:var(--accent);
+  opacity:0.5;
+}
+.kpi-label{
+  font-family:'Courier Prime',monospace;
+  font-size:8px;
+  letter-spacing:3px;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+.kpi-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;
+  font-weight:600;
+  letter-spacing:1px;
+  line-height:1;
+}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:6px}
+
+/* BOX */
+.box{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  padding:22px 20px;
+  margin-bottom:16px;
+}
+.box-title{
+  font-family:'Courier Prime',monospace;
+  font-size:8px;
+  letter-spacing:4px;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-bottom:18px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+.box-title span{color:var(--accent)}
+
+/* CHART */
+.chart-wrap{position:relative;width:100%}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{
+  font-family:'Courier Prime',monospace;
+  font-size:8px;
+  letter-spacing:3px;
+  color:var(--muted);
+  text-transform:uppercase;
+  padding:8px 10px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+}
+.data-table td{
+  padding:9px 10px;
+  border-bottom:1px solid rgba(180,130,70,0.07);
+  font-size:12px;
+}
+.data-table tr:hover td{background:rgba(200,136,42,0.04)}
+.data-table .r{text-align:right;font-family:'Courier Prime',monospace}
+.data-table .pos{color:var(--green)}
+.data-table .neg{color:var(--red)}
+.data-table .warn{color:var(--accent)}
+.data-table .total-row td{
+  font-weight:500;
+  color:var(--accent);
+  border-top:1px solid var(--border);
+  border-bottom:none;
+  font-family:'Courier Prime',monospace;
+  font-size:11px;
+}
+
+/* BAR ROWS */
+.brow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.brow-label{font-size:11px;color:var(--text);min-width:160px;flex-shrink:0}
+.brow-track{flex:1;height:4px;background:rgba(180,130,70,0.12);position:relative;overflow:hidden}
+.brow-fill{height:100%;background:var(--accent);transition:width .6s ease}
+.brow-fill.wine{background:var(--wine)}
+.brow-fill.green{background:var(--green)}
+.brow-fill.earth{background:var(--earth)}
+.brow-val{font-family:'Courier Prime',monospace;font-size:10px;color:var(--muted);min-width:70px;text-align:right}
+
+/* ALERT CARDS */
+.alert{
+  padding:14px 16px;
+  border-left:3px solid;
+  margin-bottom:12px;
+  font-size:12px;
+  line-height:1.7;
+}
+.alert.danger{border-color:var(--red);background:rgba(194,90,74,0.06)}
+.alert.warning{border-color:var(--accent);background:rgba(200,136,42,0.06)}
+.alert.ok{border-color:var(--green);background:rgba(126,171,132,0.06)}
+.alert-title{
+  font-family:'Courier Prime',monospace;
+  font-size:9px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.alert.danger .alert-title{color:var(--red)}
+.alert.warning .alert-title{color:var(--accent)}
+.alert.ok .alert-title{color:var(--green)}
+
+/* MODAL */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(5,3,2,0.85);
+  z-index:1000;
+  align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  width:min(600px,92vw);
+  max-height:80vh;
+  overflow-y:auto;
+}
+.modal-header{
+  padding:18px 22px;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;background:var(--bg2);z-index:1;
+}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600}
+.modal-sub{font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.modal-close{
+  cursor:pointer;color:var(--muted);font-size:18px;
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:20px 22px}
+
+/* PILL SELECTOR */
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pill{
+  font-family:'Courier Prime',monospace;
+  font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  padding:5px 12px;border:1px solid var(--border);
+  cursor:pointer;color:var(--muted);transition:all .2s;
+}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.pill.active{background:var(--accent);border-color:var(--accent);color:#0e0b08}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:20px 0;opacity:0.5}
+
+/* CONTEXT BADGE */
+.badge{
+  display:inline-block;
+  font-family:'Courier Prime',monospace;
+  font-size:8px;letter-spacing:2px;text-transform:uppercase;
+  padding:3px 8px;border:1px solid;
+  margin-right:6px;
+}
+.badge.red{border-color:var(--red);color:var(--red)}
+.badge.orange{border-color:var(--accent);color:var(--accent)}
+.badge.green{border-color:var(--green);color:var(--green)}
+
+/* FIRE DECORATION */
+.flame-bar{
+  height:2px;
+  background:linear-gradient(90deg, transparent, var(--accent2), var(--accent), #e8b050, transparent);
+  margin-bottom:24px;
+  opacity:0.6;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-name">Gaucha</div>
+      <div class="brand-sub">Dashboard Financiero · Buenos Aires · 2025–2026</div>
+    </div>
+    <div class="header-kpis" id="header-kpis"></div>
+  </div>
+</div>
+
+<nav>
+  <div class="tab active" onclick="goTab('resumen',this)">Resumen</div>
+  <div class="tab" onclick="goTab('ingresos',this)">Ingresos</div>
+  <div class="tab" onclick="goTab('egresos',this)">Egresos</div>
+  <div class="tab" onclick="goTab('empleados',this)">Equipo</div>
+  <div class="tab" onclick="goTab('benchmarks',this)">Benchmarks</div>
+  <div class="tab" onclick="goTab('paxanalysis',this)">Análisis de Pax</div>
+  <div class="tab" onclick="goTab('oportunidades',this)">Oportunidades</div>
+</nav>
+
+<main>
+
+<!-- ═══════════ RESUMEN ═══════════ -->
+<div class="section active" id="tab-resumen">
+  <div class="flame-bar"></div>
+  <div class="kpi-row" id="kpi-resumen"></div>
+  <div class="grid-21" style="margin-bottom:16px">
+    <div class="box">
+      <div class="box-title">Evolución mensual — Ingresos vs Egresos</div>
+      <div class="chart-wrap" style="height:280px"><canvas id="c-main-bar"></canvas></div>
+    </div>
+    <div class="box">
+      <div class="box-title">Resultado acumulado</div>
+      <div class="chart-wrap" style="height:280px"><canvas id="c-result-line"></canvas></div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="box">
+      <div class="box-title">Estructura de costos — <span>Enero 2026</span></div>
+      <div class="chart-wrap" style="height:240px"><canvas id="c-cost-donut"></canvas></div>
+    </div>
+    <div class="box">
+      <div class="box-title">Contexto · La curva de maduración</div>
+      <div id="resumen-context"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ INGRESOS ═══════════ -->
+<div class="section" id="tab-ingresos">
+  <div class="flame-bar"></div>
+  <div class="kpi-row" id="kpi-ingresos"></div>
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="box">
+      <div class="box-title">Ingresos por canal de cobro — evolución</div>
+      <div class="chart-wrap" style="height:260px"><canvas id="c-ing-channels"></canvas></div>
+    </div>
+    <div class="box">
+      <div class="box-title">Mix de cobro — Enero 2026</div>
+      <div class="chart-wrap" style="height:260px"><canvas id="c-ing-donut"></canvas></div>
+    </div>
+  </div>
+  <div class="box">
+    <div class="box-title">Análisis de servicios · Maxirest data</div>
+    <div id="servicios-table"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════ EGRESOS ═══════════ -->
+<div class="section" id="tab-egresos">
+  <div class="flame-bar"></div>
+  <div class="kpi-row" id="kpi-egresos"></div>
+  <div class="pills" id="eg-pills"></div>
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="box">
+      <div class="box-title">Categorías de egreso — evolución mensual</div>
+      <div class="chart-wrap" style="height:260px"><canvas id="c-eg-line"></canvas></div>
+    </div>
+    <div class="box">
+      <div class="box-title">Mix de egresos — mes seleccionado</div>
+      <div class="chart-wrap" style="height:260px"><canvas id="c-eg-donut"></canvas></div>
+    </div>
+  </div>
+  <div class="box">
+    <div class="box-title">Proveedores Materia Prima — desglose</div>
+    <div id="suppliers-table"></div>
+  </div>
+</div>
+
+<!-- ═══════════ EMPLEADOS ═══════════ -->
+<div class="section" id="tab-empleados">
+  <div class="flame-bar"></div>
+  <div class="kpi-row" id="kpi-empleados"></div>
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="box">
+      <div class="box-title">Nómina mensual total — evolución</div>
+      <div class="chart-wrap" style="height:240px"><canvas id="c-emp-evol"></canvas></div>
+    </div>
+    <div class="box">
+      <div class="box-title">Ranking salarial</div>
+      <div id="emp-ranking"></div>
+    </div>
+  </div>
+  <div class="box">
+    <div class="box-title">Detalle nómina por mes</div>
+    <div class="pills" id="emp-pills"></div>
+    <table class="data-table" id="emp-table"></table>
+  </div>
+</div>
+
+<!-- ═══════════ BENCHMARKS ═══════════ -->
+<div class="section" id="tab-benchmarks">
+  <div class="flame-bar"></div>
+  <div class="box" style="margin-bottom:16px">
+    <div class="box-title">Gaucha vs benchmarks fine dining · Enero y Febrero (meses operativos)</div>
+    <div class="grid-2">
+      <div class="chart-wrap" style="height:320px"><canvas id="c-bench-radar"></canvas></div>
+      <div id="bench-cards"></div>
+    </div>
+  </div>
+  <div class="box">
+    <div class="box-title">Tabla comparativa detallada</div>
+    <table class="data-table" id="bench-table"></table>
+  </div>
+</div>
+
+<!-- ═══════════ PAX ANALYSIS ═══════════ -->
+<div class="section" id="tab-paxanalysis">
+  <div class="flame-bar"></div>
+  <div class="kpi-row" id="kpi-pax"></div>
+  <div class="box" style="margin-bottom:16px">
+    <div class="box-title">Ticket por persona · Desglose real — <span>Febrero 2026</span></div>
+    <div id="pax-ticket-break"></div>
+  </div>
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="box">
+      <div class="box-title">Pax por noche — Febrero 2026</div>
+      <div class="chart-wrap" style="height:280px"><canvas id="c-pax-noches"></canvas></div>
+    </div>
+    <div class="box">
+      <div class="box-title">Detalle por noche · mesas · pax · ticket</div>
+      <div id="pax-por-noche" style="max-height:280px;overflow-y:auto"></div>
+    </div>
+  </div>
+  <div class="box">
+    <div class="box-title">Evolución pax · Meses cerrados</div>
+    <div id="pax-estimados"></div>
+  </div>
+</div>
+
+<!-- ═══════════ OPORTUNIDADES ═══════════ -->
+<div class="section" id="tab-oportunidades">
+  <div class="flame-bar"></div>
+  <div id="oportunidades-cards"></div>
+  <div class="box" style="margin-top:16px">
+    <div class="box-title">Impacto potencial por acción</div>
+    <div class="chart-wrap" style="height:280px"><canvas id="c-oport-impact"></canvas></div>
+  </div>
+</div>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-title"></div>
+        <div class="modal-sub" id="modal-sub"></div>
+      </div>
+      <div class="modal-close" onclick="document.getElementById('modal-overlay').classList.remove('open')">✕</div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+const MONTHS = ["Oct '25","Nov '25","Dic '25","Ene '26","Feb '26"];
+const MKEYS  = ['oct','nov','dic','ene','feb'];
+const GC = 'rgba(180,130,70,0.12)';
+
+const PL = {
+  oct: { ing:0,        eg:4883728,    res:-4883728,  mp:2516765,  gv:2366963,  emp:0,       cs:0,       imp:0,       est:0,       pub:0,  alq:0       },
+  nov: { ing:4790000,  eg:57711511,   res:-52921511, mp:19800174, gv:11346437, emp:19852222,cs:0,       imp:174910,  est:6537768, pub:0,  alq:3915000 },
+  dic: { ing:65662000, eg:94484861,   res:-28822861, mp:28384760, gv:18407773, emp:33239923,cs:5978670, imp:6801363, est:7651042, pub:2975645, alq:4050000 },
+  ene: { ing:86637275, eg:86533092,   res:104183,    mp:25575692, gv:12819629, emp:29964465,cs:5000000, imp:10901323,est:7271984, pub:1831635, alq:4104000 },
+  feb: { ing:82949559, eg:81638311,   res:1311248,   mp:30444360, gv:6691553,  emp:17498363,cs:4634073, imp:14415035,est:4749835, pub:3651000, alq:3888000 },
+};
+
+// Income channels
+const CHANNELS = {
+  oct: { tarjeta:0,        efectivo:0,       dolares:0,     mp:0,        eventos:0       },
+  nov: { tarjeta:2334000,  efectivo:1696000, dolares:0,     mp:290000,   eventos:0, otros:470000 },
+  dic: { tarjeta:45309500, efectivo:9421700, dolares:2438300,mp:2503000, eventos:5989500 },
+  ene: { tarjeta:59058800, efectivo:9422500, dolares:1769000,mp:7520700, eventos:8866275 },
+  feb: { tarjeta:74474500, efectivo:0,       dolares:0,     mp:0,        otros:8475059   },
+};
+
+// Employees by month (from P&L sheets + Feb planilla image)
+const EMP_NOV = [
+  {name:'Juan Carlino',             puesto:'Gerente',        sueldo:2000000},
+  {name:'Juan Iglesias',            puesto:'Gerente',        sueldo:2000000},
+  {name:'Mariano Álvaro Peña',      puesto:'Gerente',        sueldo:1000000},
+  {name:'Augusto Caballero',        puesto:'Jefe de Cocina', sueldo:1500000},
+  {name:'Israel Diaz Medina',       puesto:'Parillero',      sueldo:1200000},
+  {name:'Joaquín Espina',           puesto:'Cocinero',       sueldo:1136667},
+  {name:'Asia Juarez',              puesto:'Cocinera',       sueldo:960556},
+  {name:'Tobias Marino',            puesto:'Ay. Cocina',     sueldo:470000},
+  {name:'Damian',                   puesto:'Sommelier',      sueldo:1300000},
+  {name:'Micaela Peña',             puesto:'Host',           sueldo:900000},
+  {name:'Tomas Esman',              puesto:'Jefe de Salón',  sueldo:900000},
+  {name:'Jazmín Sposari',           puesto:'Salón',          sueldo:950000},
+  {name:'Cristian',                 puesto:'Salón',          sueldo:700000},
+  {name:'Leo',                      puesto:'Salón',          sueldo:600000},
+  {name:'Sebastian Reyes',          puesto:'Bachero',        sueldo:700000},
+  {name:'Naiara Dominik',           puesto:'Camarera',       sueldo:900000},
+  {name:'Debora',                   puesto:'Cocinera',       sueldo:750000},
+  {name:'Redes',                    puesto:'Comunicación',   sueldo:1060000},
+];
+const EMP_DIC = [
+  {name:'Daniel Sanchez',           puesto:'Gerente',        sueldo:2708334},
+  {name:'Juan Carlino',             puesto:'Gerente',        sueldo:2000000},
+  {name:'Augusto Caballero',        puesto:'Jefe de Cocina', sueldo:2250000},
+  {name:'Israel Diaz Medina',       puesto:'Parillero',      sueldo:1400000},
+  {name:'Joaquín Espina',           puesto:'Cocinero',       sueldo:1397917},
+  {name:'Asia Juarez',              puesto:'Cocinera',       sueldo:1207292},
+  {name:'Tobias Marino',            puesto:'Ay. Cocina',     sueldo:816667},
+  {name:'Jeronimo Musarra',         puesto:'Sommelier',      sueldo:1408334},
+  {name:'Damian',                   puesto:'Sommelier',      sueldo:1300000},
+  {name:'Micaela Peña',             puesto:'Host',           sueldo:1132500},
+  {name:'Tomas Esman',              puesto:'Jefe de Salón',  sueldo:1447084},
+  {name:'Jazmín Sposari',           puesto:'Salón',          sueldo:1207292},
+  {name:'Cristian',                 puesto:'Salón',          sueldo:1108334},
+  {name:'Sebastian Reyes',          puesto:'Bachero',        sueldo:875000},
+  {name:'Naiara Dominik',           puesto:'Camarera',       sueldo:1050000},
+  {name:'Debora',                   puesto:'Cocinera',       sueldo:875000},
+  {name:'Fabian Conti (Contador)',  puesto:'Contador',       sueldo:267500},
+  {name:'Pablo Diseñador',          puesto:'Diseñador',      sueldo:550000},
+  {name:'Fotógrafo',                puesto:'Comunicación',   sueldo:450000},
+  {name:'Producción Videos',        puesto:'Comunicación',   sueldo:325000},
+  {name:'Prensa',                   puesto:'Prensa',         sueldo:1200000},
+];
+const EMP_ENE = [
+  {name:'Daniel Sanchez',           puesto:'Gerente',        sueldo:2500000},
+  {name:'Juan Carlino',             puesto:'Gerente',        sueldo:2000000},
+  {name:'Augusto Caballero',        puesto:'Jefe de Cocina', sueldo:2000000},
+  {name:'Israel Diaz Medina',       puesto:'Parillero',      sueldo:1200000},
+  {name:'Joaquín Espina',           puesto:'Cocinero',       sueldo:1100000},
+  {name:'Asia Juarez',              puesto:'Cocinera',       sueldo:950000},
+  {name:'Tobias Marino',            puesto:'Ay. Cocina',     sueldo:850000},
+  {name:'Jeronimo Musarra',         puesto:'Sommelier',      sueldo:1300000},
+  {name:'Damian',                   puesto:'Sommelier',      sueldo:1300000},
+  {name:'Micaela Peña',             puesto:'Host',           sueldo:900000},
+  {name:'Tomas Esman',              puesto:'Jefe de Salón',  sueldo:1150000},
+  {name:'Cristian',                 puesto:'Salón',          sueldo:507965},
+  {name:'Jazmín Sposari',           puesto:'Salón',          sueldo:114000},
+  {name:'Sebastian Reyes',          puesto:'Bachero',        sueldo:700000},
+  {name:'Carola Podesta',           puesto:'Camarera',       sueldo:900000},
+  {name:'Naiara Dominik',           puesto:'Camarera',       sueldo:900000},
+  {name:'Debora',                   puesto:'Cocinera',       sueldo:750000},
+  {name:'Fabian Conti (Contador)',  puesto:'Contador',       sueldo:267500},
+  {name:'Pablo Diseñador',          puesto:'Diseñador',      sueldo:220000},
+  {name:'Prensa',                   puesto:'Prensa',         sueldo:1730000},
+];
+// Feb: planilla oficial (algunos ingresos parciales → balance real = $16.37M sueldos)
+const EMP_FEB = [
+  {name:'Sanchez, Daniel Francisco',  puesto:'Gerente',        sueldo:2500000, nuevo:false},
+  {name:'Velandia, Ronald',           puesto:'Gerente',        sueldo:1465000, nuevo:true},
+  {name:'Caballero, Augusto Tomas',   puesto:'Jefe de Cocina', sueldo:2000000, nuevo:false},
+  {name:'Diaz Medina, Israel David',  puesto:'Parillero',      sueldo:1200000, nuevo:false},
+  {name:'Espina, Carlos Joaquin',     puesto:'Cocinero',       sueldo:1100000, nuevo:false},
+  {name:'Juarez, Asia Esmeralda',     puesto:'Cocinera',       sueldo:950000,  nuevo:false},
+  {name:'Hackbart, Manuel',           puesto:'Cocinero',       sueldo:950000,  nuevo:true},
+  {name:'Saravia, Cristina',          puesto:'Cocinero',       sueldo:950000,  nuevo:true},
+  {name:'Marino, Tobias Blas',        puesto:'Ay. Cocina',     sueldo:850000,  nuevo:false},
+  {name:'Reyes, Sebastian Matias',    puesto:'Bachero',        sueldo:700000,  nuevo:false},
+  {name:'Benitez, Fabrizio',          puesto:'Bachero',        sueldo:750000,  nuevo:true},
+  {name:'Manzano, Emanuel',           puesto:'Bachero',        sueldo:750000,  nuevo:true},
+  {name:'Musarra Brisioli, Jeronimo', puesto:'Sommelier',      sueldo:1300000, nuevo:false},
+  {name:'Muriñego, Micaela',          puesto:'Host',           sueldo:1100000, nuevo:false},
+  {name:'Esman, Tomas Abraham',       puesto:'Jefe de Salón',  sueldo:1150000, nuevo:false},
+  {name:'Podesta, Carola',            puesto:'Camarera',       sueldo:900000,  nuevo:false},
+  {name:'Dominik, Nahiara Quimey',    puesto:'Camarera',       sueldo:900000,  nuevo:false},
+];
+const EMP_BY_MONTH = {nov:EMP_NOV, dic:EMP_DIC, ene:EMP_ENE, feb:EMP_FEB};
+const EMPLOYEES = EMP_FEB; // default view
+
+// Suppliers
+const SUPPLIERS = {
+  dic: [
+    {name:'Conallison S.A.',          cat:'Carnes',    val:4943778},
+    {name:'Catena Zapata',            cat:'Vinos',     val:4493281},
+    {name:'Luigi Bosca',              cat:'Vinos',     val:2082954},
+    {name:'Frigorifico La Morena',    cat:'Carnes',    val:2921170},
+    {name:'Verduleria Bonano',        cat:'Verduras',  val:2145782},
+    {name:'Piaf',                     cat:'Almacen',   val:1640623},
+    {name:'Aurea Vinos',              cat:'Vinos',     val:581499},
+    {name:'Vinos varios',             cat:'Vinos',     val:1724940},
+    {name:'La Anunciación',           cat:'Carnes',    val:971136},
+    {name:'El Criollo',               cat:'Carnes',    val:908161},
+    {name:'Provoleta Esposito',       cat:'Quesos',    val:377520},
+    {name:'Queseria Ventimilia',      cat:'Quesos',    val:592821},
+    {name:'Corderos Raffaeli',        cat:'Carnes',    val:636020},
+    {name:'Olivos Patagónicos',       cat:'Almacen',   val:898000},
+    {name:'Supermercado',             cat:'Almacen',   val:1134235},
+  ],
+  ene: [
+    {name:'Catena Zapata',            cat:'Vinos',     val:4137629},
+    {name:'Frigorifico La Morena',    cat:'Carnes',    val:3750000},
+    {name:'Conallison S.A.',          cat:'Carnes',    val:3344741},
+    {name:'Piaf',                     cat:'Almacen',   val:1857637},
+    {name:'Bonini Mollejas',          cat:'Carnes',    val:1619472},
+    {name:'Verduleria Bonano',        cat:'Verduras',  val:1557119},
+    {name:'El Taton',                 cat:'Carnes',    val:1815000},
+    {name:'La Anunciación',           cat:'Carnes',    val:1346264},
+    {name:'El Criollo',               cat:'Carnes',    val:947597},
+    {name:'Supermercado',             cat:'Almacen',   val:911060},
+    {name:'Olivos Patagónicos',       cat:'Almacen',   val:600000},
+    {name:'Provoleta Esposito',       cat:'Quesos',    val:358644},
+    {name:'Varela Quesos',            cat:'Quesos',    val:390000},
+    {name:'Verduleria',               cat:'Verduras',  val:511600},
+    {name:'Aurea Vinos',              cat:'Vinos',     val:104550},
+  ],
+  feb: [
+    {name:'Carnes (total)',           cat:'Carnes',    val:14174604},
+    {name:'Vinos / Champagnes',       cat:'Vinos',     val:6862883},
+    {name:'Verduleria',               cat:'Verduras',  val:3230503},
+    {name:'Almacen',                  cat:'Almacen',   val:3132556},
+    {name:'Leña / Carbón',            cat:'Combustible',val:1093100},
+    {name:'Quesos',                   cat:'Quesos',    val:838805},
+    {name:'Café / Té',                cat:'Almacen',   val:546181},
+    {name:'Agua Local',               cat:'Almacen',   val:359128},
+    {name:'Panadería',                cat:'Almacen',   val:29400},
+  ],
+};
+
+// Maxirest March data
+const MARZO = {
+  total_ventas: 13597000,
+  servicios: 133,
+  noches: 5,
+  ticket_promedio: 424906,
+  por_noche: [
+    {fecha:'Mar 03/03', cobros:4, total:1220000},
+    {fecha:'Mie 04/03', cobros:1, total:450000},
+    {fecha:'Jue 05/03', cobros:6, total:3444000},
+    {fecha:'Vie 06/03', cobros:10, total:4157000},
+    {fecha:'Sab 07/03', cobros:11, total:4326000},
+  ],
+};
+
+// Break-even: ~22 pax/noche × 20 noches (Mar-Sab) = ~440 pax/mes @ $186K ticket = ~$81M
+
+// ════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════
+function fmt(v){
+  if(!v && v!==0) return '—';
+  const abs = Math.abs(v);
+  const sign = v < 0 ? '-' : '';
+  if(abs >= 1e6) return sign+'$'+(abs/1e6).toFixed(1)+'M';
+  return sign+'$'+(abs/1000).toFixed(0)+'K';
+}
+function fmtFull(v){
+  if(!v && v!==0) return '—';
+  return '$'+Math.abs(v).toLocaleString('es-AR');
+}
+let chartRegistry = {};
+function mkChart(id, cfg){
+  if(chartRegistry[id]) chartRegistry[id].destroy();
+  const ctx = document.getElementById(id);
+  if(!ctx) return;
+  const defaults = {
+    color: '#e8dcc8',
+    plugins:{
+      legend:{ labels:{ color:'#8a7a60', font:{family:'Courier Prime',size:9}, boxWidth:10 }},
+      tooltip:{ backgroundColor:'#15110c', borderColor:'rgba(180,130,70,0.3)', borderWidth:1,
+        titleColor:'#c8882a', bodyColor:'#e8dcc8', titleFont:{family:'Cormorant Garamond',size:13},
+        callbacks:{ label: ctx => ' '+fmt(ctx.raw) }
+      }
+    },
+    scales:{
+      x:{ grid:{color:GC}, ticks:{color:'#8a7a60',font:{family:'Courier Prime',size:8}} },
+      y:{ grid:{color:GC}, ticks:{color:'#8a7a60',font:{family:'Courier Prime',size:8},callback:v=>fmt(v)} }
+    }
+  };
+  cfg.options = deepMerge(defaults, cfg.options || {});
+  chartRegistry[id] = new Chart(ctx, cfg);
+  return chartRegistry[id];
+}
+function deepMerge(a, b){
+  const r = {...a};
+  for(const k in b){
+    if(b[k] && typeof b[k]==='object' && !Array.isArray(b[k]))
+      r[k] = deepMerge(a[k]||{}, b[k]);
+    else r[k] = b[k];
+  }
+  return r;
+}
+function showModal(title, sub, body){
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-sub').textContent = sub;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(e){
+  if(e.target.id==='modal-overlay') document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ════════════════════════════════════════════
+// TAB: RESUMEN
+// ════════════════════════════════════════════
+function buildResumen(){
+  const ene = PL.ene, feb = PL.feb;
+  const avgIng = (ene.ing + feb.ing) / 2;
+  const avgRes = (ene.res + feb.res) / 2;
+  const cumResult = Object.values(PL).reduce((s,m)=>s+m.res,0);
+
+  document.getElementById('header-kpis').innerHTML = `
+    <div class="hkpi">
+      <div class="hkpi-val ${feb.res>0?'pos':'neg'}">${fmt(feb.res)}</div>
+      <div class="hkpi-label">Resultado Feb</div>
+    </div>
+    <div class="hkpi">
+      <div class="hkpi-val">${fmt(feb.ing)}</div>
+      <div class="hkpi-label">Ingresos Feb</div>
+    </div>
+    <div class="hkpi">
+      <div class="hkpi-val ${cumResult>0?'pos':'neg'}">${fmt(cumResult)}</div>
+      <div class="hkpi-label">Resultado Acumulado</div>
+    </div>
+  `;
+
+  document.getElementById('kpi-resumen').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Ingresos Ene (mejor mes)</div>
+      <div class="kpi-val pos">${fmt(ene.ing)}</div>
+      <div class="kpi-sub">Primer mes en break-even</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Resultado Ene–Feb</div>
+      <div class="kpi-val pos">${fmt(ene.res+feb.res)}</div>
+      <div class="kpi-sub">Primeros 2 meses positivos</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Resultado Acumulado</div>
+      <div class="kpi-val neg">${fmt(cumResult)}</div>
+      <div class="kpi-sub">Inversión de lanzamiento</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Break-even mensual</div>
+      <div class="kpi-val warn">~$81M</div>
+      <div class="kpi-sub">≈ 22 pax/noche · 20 noches (Mar–Sáb)</div>
+    </div>
+  `;
+
+  mkChart('c-main-bar',{
+    type:'bar',
+    data:{
+      labels:MONTHS,
+      datasets:[
+        {label:'Ingresos', data:MKEYS.map(k=>PL[k].ing), backgroundColor:'rgba(200,136,42,0.3)', borderColor:'#c8882a', borderWidth:1.5},
+        {label:'Egresos',  data:MKEYS.map(k=>PL[k].eg),  backgroundColor:'rgba(122,59,30,0.3)',  borderColor:'#7a3b1e', borderWidth:1.5},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
+  });
+
+  mkChart('c-result-line',{
+    type:'line',
+    data:{
+      labels:MONTHS,
+      datasets:[{
+        label:'Resultado mensual',
+        data:MKEYS.map(k=>PL[k].res),
+        borderColor:'#c8882a',
+        backgroundColor:'rgba(200,136,42,0.08)',
+        borderWidth:2, pointRadius:5, tension:0.3, fill:true,
+        pointBackgroundColor: MKEYS.map(k=>PL[k].res>=0?'#7eab84':'#c25a4a'),
+        pointBorderColor: MKEYS.map(k=>PL[k].res>=0?'#7eab84':'#c25a4a'),
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{grid:{color:GC},ticks:{color:'#8a7a60',font:{family:'Courier Prime',size:8},callback:v=>fmt(v)}}}
+    }
+  });
+
+  // Cost donut Enero
+  const d = PL.ene;
+  mkChart('c-cost-donut',{
+    type:'doughnut',
+    data:{
+      labels:['Materia Prima','Gastos Variables','Personal','Impuestos','Estructura','Publicidad'],
+      datasets:[{
+        data:[d.mp, d.gv, d.emp+d.cs, d.imp, d.est, d.pub],
+        backgroundColor:['#c8882a','#7a3b1e','#7a3550','#4a4540','#8b6340','#5a4a30','#3a5a40'],
+        borderColor:'#15110c', borderWidth:2,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{color:'#8a7a60',font:{family:'Courier Prime',size:8},boxWidth:10}}},
+      cutout:'55%'
+    }
+  });
+
+  // Context
+  document.getElementById('resumen-context').innerHTML = `
+    <div class="alert warning" style="margin-bottom:12px">
+      <div class="alert-title">Contexto de apertura</div>
+      Gaucha abrió en Octubre 2025 durante la peor crisis gastronómica de Argentina en 40 años.
+      Los meses Oct–Nov representan inversión pura de lanzamiento ($-58M acumulado).
+      Diciembre fue el primer mes con ingresos reales pero con costos de inauguración inflados.
+    </div>
+    <div class="alert ok" style="margin-bottom:12px">
+      <div class="alert-title">Break-even alcanzado · Enero 2026</div>
+      Enero fue el primer mes positivo (+$104K). Febrero confirmó la tendencia con +$1.3M.
+      A solo 3–4 meses de apertura operativa — ritmo de maduración excelente para fine dining.
+    </div>
+    <div style="margin-top:16px">
+      <div style="font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:3px;color:var(--muted);margin-bottom:12px">HITOS</div>
+      ${[
+        ['Oct 2025','Apertura / pre-lanzamiento','warn'],
+        ['Nov 2025','Primeras noches operativas','warn'],
+        ['Dic 2025','Primer mes con ingresos reales','warn'],
+        ['Ene 2026','Break-even alcanzado','ok'],
+        ['Feb 2026','Segundo mes positivo · +$1.3M','ok'],
+      ].map(([d,t,c])=>`
+        <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:10px">
+          <div style="font-family:'Courier Prime',monospace;font-size:9px;color:var(--${c});min-width:70px;padding-top:1px">${d}</div>
+          <div style="font-size:11px;color:var(--text)">${t}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ════════════════════════════════════════════
+// TAB: INGRESOS
+// ════════════════════════════════════════════
+function buildIngresos(){
+  document.getElementById('kpi-ingresos').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Ingresos Feb 2026</div>
+      <div class="kpi-val">${fmt(PL.feb.ing)}</div>
+      <div class="kpi-sub">Récord operativo</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Ingresos Ene 2026</div>
+      <div class="kpi-val">${fmt(PL.ene.ing)}</div>
+      <div class="kpi-sub">Break-even</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Precio menú / persona</div>
+      <div class="kpi-val pos">$120K</div>
+      <div class="kpi-sub">hasta fin de Feb · + maridaje/vinos</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">% Tarjeta Feb</div>
+      <div class="kpi-val warn">89.8%</div>
+      <div class="kpi-sub">del total cobros</div>
+    </div>
+  `;
+
+  mkChart('c-ing-channels',{
+    type:'bar',
+    data:{
+      labels:MONTHS.slice(1),
+      datasets:[
+        {label:'Tarjeta',  data:['nov','dic','ene','feb'].map(k=>CHANNELS[k].tarjeta||0),  backgroundColor:'rgba(200,136,42,0.5)', borderColor:'#c8882a', borderWidth:1.5},
+        {label:'Efectivo', data:['nov','dic','ene','feb'].map(k=>CHANNELS[k].efectivo||0), backgroundColor:'rgba(139,99,64,0.5)',  borderColor:'#8b6340', borderWidth:1.5},
+        {label:'Dólares',  data:['nov','dic','ene','feb'].map(k=>CHANNELS[k].dolares||0),  backgroundColor:'rgba(126,171,132,0.5)',borderColor:'#7eab84', borderWidth:1.5},
+        {label:'Merc.Pago',data:['nov','dic','ene','feb'].map(k=>CHANNELS[k].mp||0),      backgroundColor:'rgba(122,53,80,0.5)',  borderColor:'#7a3550', borderWidth:1.5},
+        {label:'Eventos',  data:['nov','dic','ene','feb'].map(k=>CHANNELS[k].eventos||0),  backgroundColor:'rgba(74,69,64,0.5)',   borderColor:'#4a4540', borderWidth:1.5},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom'}},
+      scales:{x:{stacked:true,grid:{color:GC}},y:{stacked:true,grid:{color:GC}}}
+    }
+  });
+
+  // Donut ENE
+  const ch = CHANNELS.ene;
+  mkChart('c-ing-donut',{
+    type:'doughnut',
+    data:{
+      labels:['Tarjeta','Efectivo','Dólares','Mercado Pago','Eventos'],
+      datasets:[{
+        data:[ch.tarjeta,ch.efectivo,ch.dolares,ch.mp,ch.eventos],
+        backgroundColor:['#c8882a','#8b6340','#7eab84','#7a3550','#4a4540'],
+        borderColor:'#15110c',borderWidth:2
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',
+      plugins:{legend:{position:'bottom',labels:{color:'#8a7a60',font:{family:'Courier Prime',size:8},boxWidth:10}}}
+    }
+  });
+
+  // Servicios por mes — pax reales de Maxirest donde disponible
+  const TICKET_REAL = 186100; // $186K/pax — dato real Feb Maxirest
+  const mesesPax = [
+    { mes:"Feb '26", ing:82949559, pax:442,  noches:19, fuente:'Maxirest · dato exacto', cls:'pos' },
+    { mes:"Ene '26", ing:86637275, pax:Math.round(86637275/TICKET_REAL), noches:20, fuente:'Estimado (sin Maxirest)', cls:'warn' },
+    { mes:"Dic '25", ing:65662000, pax:Math.round(65662000/TICKET_REAL), noches:16, fuente:'Estimado (sin Maxirest)', cls:'warn' },
+    { mes:"Nov '25", ing:4790000,  pax:Math.round(4790000/TICKET_REAL),  noches:3,  fuente:'Pre-apertura',            cls:'neg'  },
+  ];
+  document.getElementById('servicios-table').innerHTML = `
+    <table class="data-table">
+      <thead><tr>
+        <th>Mes</th>
+        <th class="r">Ingresos P&L</th>
+        <th class="r">Pax</th>
+        <th class="r">Noches</th>
+        <th class="r">Pax/noche</th>
+        <th class="r">Ticket/pax</th>
+        <th>Fuente</th>
+      </tr></thead>
+      <tbody>
+        ${mesesPax.map(m => {
+          const paxNoche = (m.pax / m.noches).toFixed(0);
+          const ticket = Math.round(m.ing / m.pax / 1000);
+          return `<tr>
+            <td>${m.mes}</td>
+            <td class="r">${fmt(m.ing)}</td>
+            <td class="r ${m.cls}">${m.pax}</td>
+            <td class="r">${m.noches}</td>
+            <td class="r ${m.cls}">${paxNoche}</td>
+            <td class="r" style="font-family:'Courier Prime',monospace">$${ticket}K</td>
+            <td style="font-size:10px;color:${m.cls==='pos'?'var(--green)':'var(--muted)'}">${m.fuente}</td>
+          </tr>`;
+        }).join('')}
+        <tr class="total-row">
+          <td>Break-even</td>
+          <td class="r">~$81M</td>
+          <td class="r warn">~440</td>
+          <td class="r">20</td>
+          <td class="r warn">22</td>
+          <td class="r" style="font-family:'Courier Prime',monospace">$186K</td>
+          <td style="font-size:10px;color:var(--muted)">Mar–Sáb · 20 noches/mes</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:12px;padding:12px;background:rgba(200,136,42,0.05);border:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.8">
+      Feb es el único mes con dato exacto de Maxirest (ventas por artículo). Ene/Dic se estiman dividiendo los ingresos por el ticket real de Feb ($186K/pax).
+    </div>
+  `;
+
+}  // end buildIngresos
+
+// ════════════════════════════════════════════
+// TAB: EGRESOS
+// ════════════════════════════════════════════
+function buildEgresos(){
+  let selMes = 'ene';
+  function egDonut(){
+    const d = PL[selMes];
+    const total = d.emp + d.cs + d.mp + d.gv + d.imp + d.est + d.pub;
+    mkChart('c-eg-donut',{
+      type:'doughnut',
+      data:{
+        labels:['Materia Prima','Gastos Variables','Personal','Impuestos','Estructura','Publicidad'],
+        datasets:[{
+          data:[d.mp,d.gv,d.emp+d.cs,d.imp,d.est,d.pub],
+          backgroundColor:['#c8882a','#7a3b1e','#7a3550','#4a4540','#8b6340','#5a4a30','#3a5a40'],
+          borderColor:'#15110c',borderWidth:2
+        }]
+      },
+      options:{responsive:true,maintainAspectRatio:false,cutout:'55%',
+        plugins:{legend:{position:'bottom',labels:{color:'#8a7a60',font:{family:'Courier Prime',size:8},boxWidth:10}},
+          tooltip:{callbacks:{label:c=>{const pct=(c.raw/total*100).toFixed(1); return ` ${fmt(c.raw)} (${pct}%)`;}}}}
+      }
+    });
+  }
+
+  document.getElementById('kpi-egresos').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Egresos Feb</div>
+      <div class="kpi-val neg">${fmt(PL.feb.eg)}</div>
+      <div class="kpi-sub">Mejor control desde apertura</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Food Cost Feb</div>
+      <div class="kpi-val warn">${(PL.feb.mp/PL.feb.ing*100).toFixed(1)}%</div>
+      <div class="kpi-sub">Benchmark fine dining: 28–35%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Labor Cost Feb</div>
+      <div class="kpi-val pos">${((PL.feb.emp+PL.feb.cs)/PL.feb.ing*100).toFixed(1)}%</div>
+      <div class="kpi-sub">Benchmark: 30–40%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Alquiler / Venta Ene</div>
+      <div class="kpi-val pos">${(PL.ene.alq/PL.ene.ing*100).toFixed(1)}%</div>
+      <div class="kpi-sub">Benchmark: 5–10% ✓</div>
+    </div>
+  `;
+
+  const pills = document.getElementById('eg-pills');
+  pills.innerHTML = MONTHS.map((m,i)=>`
+    <div class="pill ${MKEYS[i]==='ene'?'active':''}" onclick="selectEgMes('${MKEYS[i]}',this)">${m}</div>
+  `).join('');
+  window.selectEgMes = function(k,el){
+    selMes = k;
+    document.querySelectorAll('#eg-pills .pill').forEach(p=>p.classList.remove('active'));
+    el.classList.add('active');
+    egDonut();
+  };
+
+  mkChart('c-eg-line',{
+    type:'line',
+    data:{
+      labels:MONTHS,
+      datasets:[
+        {label:'Materia Prima', data:MKEYS.map(k=>PL[k].mp), borderColor:'#c8882a', borderWidth:2, pointRadius:4, tension:0.3, fill:false},
+        {label:'Empleados',     data:MKEYS.map(k=>PL[k].emp),borderColor:'#7a3550', borderWidth:2, pointRadius:4, tension:0.3, fill:false},
+        {label:'Impuestos',     data:MKEYS.map(k=>PL[k].imp),borderColor:'#8b6340', borderWidth:2, pointRadius:4, tension:0.3, fill:false},
+        {label:'Estructura',    data:MKEYS.map(k=>PL[k].est),borderColor:'#4a4540', borderWidth:2, pointRadius:4, tension:0.3, fill:false},
+        {label:'Gtos.Variables',data:MKEYS.map(k=>PL[k].gv), borderColor:'#7a3b1e', borderWidth:2, pointRadius:4, tension:0.3, fill:false},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
+  });
+  egDonut();
+
+  // Suppliers
+  const sup = SUPPLIERS.ene;
+  const supMax = Math.max(...sup.map(s=>s.val));
+  const catColors = {Carnes:'var(--accent)',Vinos:'var(--wine)',Verduras:'var(--green)',Almacen:'var(--earth)',Quesos:'#d4a060',Combustible:'var(--smoke)'};
+  document.getElementById('suppliers-table').innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <div class="badge orange">Enero 2026</div>
+      <div style="font-size:10px;color:var(--muted);padding-top:3px">Doble click para ver evolución del proveedor</div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Proveedor</th><th>Categoría</th><th></th><th class="r">Monto</th><th class="r">% MP</th></tr></thead>
+      <tbody>
+        ${sup.sort((a,b)=>b.val-a.val).map(s=>`
+          <tr style="cursor:pointer" ondblclick="openSupplierModal('${s.name}','${s.cat}')">
+            <td>${s.name}</td>
+            <td><span style="font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:1px;color:${catColors[s.cat]||'var(--muted)'}">${s.cat}</span></td>
+            <td style="width:160px">
+              <div style="height:4px;background:rgba(180,130,70,0.1);overflow:hidden">
+                <div style="height:100%;width:${(s.val/supMax*100).toFixed(1)}%;background:${catColors[s.cat]||'var(--accent)'}"></div>
+              </div>
+            </td>
+            <td class="r">${fmt(s.val)}</td>
+            <td class="r" style="color:var(--muted)">${(s.val/PL.ene.mp*100).toFixed(1)}%</td>
+          </tr>
+        `).join('')}
+        <tr class="total-row"><td>TOTAL</td><td></td><td></td><td class="r">${fmt(PL.ene.mp)}</td><td class="r">100%</td></tr>
+      </tbody>
+    </table>
+  `;
+}
+window.openSupplierModal = function(name, cat){
+  const eneVal = (SUPPLIERS.ene.find(s=>s.name===name)||{}).val || 0;
+  const dicVal = (SUPPLIERS.dic.find(s=>s.name===name)||{}).val || 0;
+  const febVal = (SUPPLIERS.feb.find(s=>s.name.toLowerCase().includes(name.split(' ')[0].toLowerCase()))||{}).val || 0;
+  showModal(name, cat+' · Evolución mensual', `
+    <table class="data-table">
+      <thead><tr><th>Mes</th><th class="r">Compras</th><th class="r">% MP del mes</th></tr></thead>
+      <tbody>
+        <tr><td>Dic '25</td><td class="r">${fmt(dicVal)}</td><td class="r">${dicVal?(dicVal/PL.dic.mp*100).toFixed(1)+'%':'—'}</td></tr>
+        <tr><td>Ene '26</td><td class="r">${fmt(eneVal)}</td><td class="r">${eneVal?(eneVal/PL.ene.mp*100).toFixed(1)+'%':'—'}</td></tr>
+      </tbody>
+    </table>
+  `);
+};
+
+// ════════════════════════════════════════════
+// TAB: EMPLEADOS
+// ════════════════════════════════════════════
+function buildEmpleados(){
+  let empMes = 'feb';
+  function renderEmpMes(k) {
+    const emps = EMP_BY_MONTH[k] || EMP_FEB;
+    const d = PL[k];
+    const totalBase = emps.reduce((s,e)=>s+e.sueldo,0);
+    const empMax = Math.max(...emps.map(e=>e.sueldo));
+    // ranking
+    document.getElementById('emp-ranking').innerHTML = [...emps]
+      .sort((a,b)=>b.sueldo-a.sueldo).slice(0,10)
+      .map(e=>`
+        <div class="brow">
+          <div class="brow-label" style="font-size:10px">${e.name.split(',')[0]}</div>
+          <div class="brow-track"><div class="brow-fill wine" style="width:${(e.sueldo/empMax*100).toFixed(1)}%"></div></div>
+          <div class="brow-val">${fmt(e.sueldo)}</div>
+        </div>
+      `).join('');
+    // table
+    document.getElementById('emp-table').innerHTML = `
+      <thead><tr>
+        <th>Nombre</th><th>Puesto</th><th class="r">Sueldo Neto</th><th class="r">% Nómina</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${[...emps].sort((a,b)=>b.sueldo-a.sueldo).map(e=>`
+          <tr>
+            <td>${e.name}</td>
+            <td><span style="font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:1px;color:var(--muted)">${e.puesto}</span></td>
+            <td class="r">${fmt(e.sueldo)}</td>
+            <td class="r" style="color:var(--muted)">${(e.sueldo/totalBase*100).toFixed(1)}%</td>
+            <td>${e.nuevo?'<span class="badge orange" style="font-size:7px">NUEVO</span>':''}</td>
+          </tr>
+        `).join('')}
+        <tr class="total-row">
+          <td>TOTAL NÓMINA BASE</td><td></td>
+          <td class="r">${fmt(totalBase)}</td><td class="r">100%</td><td></td>
+        </tr>
+        ${d && d.emp ? '<tr style="border-top:1px dashed var(--border)"><td style="color:var(--muted);font-size:10px">Balance registrado (incl. eventuales)</td><td></td><td class=\"r\" style="color:var(--muted)">'+fmt(d.emp)+'</td><td></td><td></td></tr>' : ''}
+      </tbody>
+    `;
+  }
+
+  // Pills
+  const empPillsEl = document.getElementById('emp-pills');
+  if(empPillsEl) {
+    empPillsEl.innerHTML = [['nov',"Nov '25"],['dic',"Dic '25"],['ene',"Ene '26"],['feb',"Feb '26"]].map(([k,lbl])=>
+      `<div class="pill ${k==='feb'?'active':''}" onclick="selectEmpMes('${k}',this)">${lbl}</div>`
+    ).join('');
+  }
+  window.selectEmpMes = function(k,el){
+    empMes = k;
+    document.querySelectorAll('#emp-pills .pill').forEach(p=>p.classList.remove('active'));
+    el.classList.add('active');
+    renderEmpMes(k);
+  };
+
+  const febEmps = EMP_FEB;
+  document.getElementById('kpi-empleados').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Nómina Feb (balance)</div>
+      <div class="kpi-val neg">${fmt(PL.feb.emp)}</div>
+      <div class="kpi-sub">Incl. eventuales $1.1M</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Cargas Sociales Feb</div>
+      <div class="kpi-val neg">${fmt(PL.feb.cs)}</div>
+      <div class="kpi-sub">${PL.feb.cs?(PL.feb.cs/PL.feb.emp*100).toFixed(1)+'% sobre nómina':'—'}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Labor Cost Feb</div>
+      <div class="kpi-val pos">${((PL.feb.emp+PL.feb.cs)/PL.feb.ing*100).toFixed(1)}%</div>
+      <div class="kpi-sub">Benchmark fine dining ≤ 40% ✓</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Equipo actual</div>
+      <div class="kpi-val">${EMP_FEB.length}</div>
+      <div class="kpi-sub">${EMP_FEB.filter(e=>e.nuevo).length} ingresos nuevos en Feb</div>
+    </div>
+  `;
+
+  mkChart('c-emp-evol',{
+    type:'bar',
+    data:{
+      labels:MONTHS,
+      datasets:[
+        {label:'Nómina base', data:MKEYS.map(k=>PL[k].emp), backgroundColor:'rgba(122,53,80,0.5)', borderColor:'#7a3550', borderWidth:1.5},
+        {label:'Cargas Sociales', data:MKEYS.map(k=>PL[k].cs), backgroundColor:'rgba(74,69,64,0.5)', borderColor:'#4a4540', borderWidth:1.5},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom'}},
+      scales:{x:{stacked:true,grid:{color:GC}},y:{stacked:true,grid:{color:GC}}}
+    }
+  });
+
+  renderEmpMes('feb');
+}
+
+// ════════════════════════════════════════════
+// TAB: BENCHMARKS
+// ════════════════════════════════════════════
+function buildBenchmarks(){
+  // Use ENE as cleanest month
+  const d = PL.ene;
+  const ing = d.ing;
+  const fc  = d.mp/ing*100;
+  const lc  = (d.emp+d.cs)/ing*100;
+  const pc  = fc+lc;
+  const alq = d.alq/ing*100;
+  const imp = d.imp/ing*100;
+  const res = d.res/ing*100;
+
+  // Feb
+  const d2 = PL.feb;
+  const fc2  = d2.mp/d2.ing*100;
+  const lc2  = (d2.emp+d2.cs)/d2.ing*100;
+  const pc2  = fc2+lc2;
+  const alq2 = 3888000/d2.ing*100;
+  const imp2 = d2.imp/d2.ing*100;
+
+  mkChart('c-bench-radar',{
+    type:'radar',
+    data:{
+      labels:['Food Cost','Labor Cost','Prime Cost','Alquiler','Impuestos'],
+      datasets:[
+        {label:'Gaucha Ene',  data:[fc,lc,pc,alq,imp],  borderColor:'#c8882a', backgroundColor:'rgba(200,136,42,0.12)', borderWidth:2, pointRadius:4},
+        {label:'Gaucha Feb',  data:[fc2,lc2,pc2,alq2,imp2],  borderColor:'#7eab84', backgroundColor:'rgba(126,171,132,0.08)', borderWidth:2, pointRadius:4},
+        {label:'Fine Dining Ideal', data:[30,35,65,7,12], borderColor:'rgba(180,130,70,0.4)', backgroundColor:'rgba(180,130,70,0.04)', borderWidth:1, pointRadius:3, borderDash:[4,4]},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{color:'#8a7a60',font:{family:'Courier Prime',size:8},boxWidth:10}}},
+      scales:{r:{
+        grid:{color:'rgba(180,130,70,0.12)'},
+        angleLines:{color:'rgba(180,130,70,0.12)'},
+        ticks:{color:'#8a7a60',font:{family:'Courier Prime',size:7},backdropColor:'transparent',callback:v=>v+'%'},
+        pointLabels:{color:'#8a7a60',font:{family:'Courier Prime',size:8}},
+      }}
+    }
+  });
+
+  const rows = [
+    {label:'Food Cost (MP/Ventas)',      gauche:fc.toFixed(1), feb:fc2.toFixed(1), bench:'28–35%', ok:fc<35, note:'Enero OK. Feb sube por incremento carnes.'},
+    {label:'Labor Cost (Emp+CS/Ventas)', gauche:lc.toFixed(1), feb:lc2.toFixed(1), bench:'30–40%', ok:lc<40, note:'Ene al límite. Feb excelente.'},
+    {label:'Prime Cost (FC+LC)',          gauche:pc.toFixed(1), feb:pc2.toFixed(1), bench:'58–70%', ok:pc<70, note:'Controlado en ambos meses.'},
+    {label:'Alquiler/Ventas',             gauche:alq.toFixed(1),feb:alq2.toFixed(1),bench:'5–10%',  ok:alq<10,note:'Muy bien. Requiere sostener $83M+/mes.'},
+    {label:'Impuestos/Ventas',            gauche:imp.toFixed(1),feb:imp2.toFixed(1),bench:'8–14%',  ok:imp<14,note:'Ene OK. Feb sube a 17.4% — auditar IIBB.'},
+    {label:'Resultado %',                 gauche:(d.res/ing*100).toFixed(1), feb:(d2.res/d2.ing*100).toFixed(1), bench:'5–15%', ok:d.res>0, note:'Recién en positivo. Meta: 10–15%.'},
+  ];
+
+  document.getElementById('bench-cards').innerHTML = rows.map(r=>`
+    <div style="padding:12px 0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:auto 60px 60px 70px">
+      <div>
+        <div style="font-size:11px;margin-bottom:3px">${r.label}</div>
+        <div style="font-size:10px;color:var(--muted)">${r.note}</div>
+      </div>
+      <div style="text-align:right;font-family:'Courier Prime',monospace;font-size:11px;color:${r.ok?'var(--green)':'var(--red)'}">${r.gauche}%</div>
+      <div style="text-align:right;font-family:'Courier Prime',monospace;font-size:11px;color:var(--muted)">${r.feb}%</div>
+      <div style="text-align:right;font-family:'Courier Prime',monospace;font-size:9px;color:var(--muted)">${r.bench}</div>
+    </div>
+  `).join('')+`<div style="display:grid;grid-template-columns:auto 60px 60px 70px;padding:8px 0"><div></div><div style="text-align:right;font-family:'Courier Prime',monospace;font-size:8px;color:var(--accent)">ENE</div><div style="text-align:right;font-family:'Courier Prime',monospace;font-size:8px;color:var(--green)">FEB</div><div style="text-align:right;font-family:'Courier Prime',monospace;font-size:8px;color:var(--muted)">BENCH</div></div>`;
+
+  document.getElementById('bench-table').innerHTML = `
+    <thead><tr><th>Métrica</th><th class="r">Ene '26</th><th class="r">Feb '26</th><th class="r">Benchmark Fine Dining</th><th>Estado</th></tr></thead>
+    <tbody>
+      ${rows.map(r=>`<tr>
+        <td>${r.label}</td>
+        <td class="r" style="color:${r.ok?'var(--green)':'var(--red)'}">${r.gauche}%</td>
+        <td class="r">${r.feb}%</td>
+        <td class="r" style="color:var(--muted)">${r.bench}</td>
+        <td><span class="badge ${r.ok?'green':'red'}">${r.ok?'OK':'REVISAR'}</span></td>
+      </tr>`).join('')}
+    </tbody>
+  `;
+}
+
+// ════════════════════════════════════════════
+// TAB: PAX ANALYSIS
+// ════════════════════════════════════════════
+function buildPaxAnalysis(){
+  // ── DATOS REALES FEBRERO (únicos con Maxirest disponible) ──
+  const FEB_PAX       = 442;   // 416 Experiencia + 26 Selección del Chef
+  const FEB_NOCHES    = 19;
+  const FEB_MESAS     = 209;
+  const FEB_ING       = 82278000;  // Maxirest
+  const MENU_PRECIO   = 120000;    // precio fijo por persona hasta feb
+
+  // Desglose ticket por persona
+  const FEB_MENU      = FEB_PAX * MENU_PRECIO;         // $53.04M
+  const FEB_MARIDAJES = 11610000+7770000+560000+475000; // $20.41M
+  const FEB_VINOS     = FEB_ING - FEB_MENU - FEB_MARIDAJES;
+  const FEB_TICKET    = FEB_ING / FEB_PAX;             // $186K/pax
+
+  // Cortesías
+  const FEB_CORTESIAS = 43; // pax a precio 0 en mov. de stock
+
+  // Noches Feb
+  const FEB_NOCHES_DATA = [
+    {d:'Mar 03/02', mesas:3,  ing:1400000},
+    {d:'Mie 04/02', mesas:13, ing:4923000},
+    {d:'Jue 05/02', mesas:13, ing:5017000},
+    {d:'Sab 07/02', mesas:23, ing:9205000},
+    {d:'Lun 09/02', mesas:8,  ing:2962000},
+    {d:'Mie 11/02', mesas:8,  ing:3854000},
+    {d:'Jue 12/02', mesas:14, ing:5175000},
+    {d:'Vie 13/02', mesas:13, ing:5014000},
+    {d:'Sab 14/02', mesas:25, ing:8330000},
+    {d:'Mar 17/02', mesas:9,  ing:5076000},
+    {d:'Mie 18/02', mesas:2,  ing:1050000},
+    {d:'Jue 19/02', mesas:9,  ing:3862000},
+    {d:'Vie 20/02', mesas:9,  ing:3340000},
+    {d:'Sab 21/02', mesas:9,  ing:3862000},
+    {d:'Mar 24/02', mesas:3,  ing:1470000},
+    {d:'Mie 25/02', mesas:13, ing:5297000},
+    {d:'Jue 26/02', mesas:7,  ing:2665000},
+    {d:'Vie 27/02', mesas:16, ing:6554000},
+    {d:'Sab 28/02', mesas:12, ing:3612000},
+  ];
+
+  // KPIs
+  document.getElementById('kpi-pax').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Pax Feb · Dato real Maxirest</div>
+      <div class="kpi-val pos">${FEB_PAX}</div>
+      <div class="kpi-sub">416 Experiencia + 26 Selección</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Ticket real por persona</div>
+      <div class="kpi-val pos">$${Math.round(FEB_TICKET/1000)}K</div>
+      <div class="kpi-sub">$120K menú + $46K maridaje + $20K vinos</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Pax promedio por noche</div>
+      <div class="kpi-val warn">${Math.round(FEB_PAX/FEB_NOCHES)}</div>
+      <div class="kpi-sub">19 noches operativas</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Cortesías Feb</div>
+      <div class="kpi-val neg">${FEB_CORTESIAS} pax</div>
+      <div class="kpi-sub">$${(FEB_CORTESIAS*MENU_PRECIO/1e6).toFixed(1)}M en precio lista</div>
+    </div>
+  `;
+
+  // ── BLOQUE 1: Ticket por persona ──
+  document.getElementById('pax-ticket-break').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:3px;color:var(--muted);margin-bottom:14px">COMPOSICIÓN DEL TICKET · FEB 2026</div>
+        <div class="brow" style="margin-bottom:14px">
+          <div class="brow-label" style="font-size:11px">Menú base</div>
+          <div class="brow-track"><div class="brow-fill" style="width:${(FEB_MENU/FEB_ING*100).toFixed(0)}%"></div></div>
+          <div style="min-width:110px;text-align:right;font-family:'Courier Prime',monospace;font-size:10px">
+            $120K/pax · <span style="color:var(--muted)">${(FEB_MENU/FEB_ING*100).toFixed(0)}%</span>
+          </div>
+        </div>
+        <div class="brow" style="margin-bottom:14px">
+          <div class="brow-label" style="font-size:11px">Maridajes</div>
+          <div class="brow-track"><div class="brow-fill wine" style="width:${(FEB_MARIDAJES/FEB_ING*100).toFixed(0)}%"></div></div>
+          <div style="min-width:110px;text-align:right;font-family:'Courier Prime',monospace;font-size:10px">
+            $${Math.round(FEB_MARIDAJES/FEB_PAX/1000)}K/pax · <span style="color:var(--muted)">${(FEB_MARIDAJES/FEB_ING*100).toFixed(0)}%</span>
+          </div>
+        </div>
+        <div class="brow" style="margin-bottom:20px">
+          <div class="brow-label" style="font-size:11px">Vinos / otros</div>
+          <div class="brow-track"><div class="brow-fill earth" style="width:${(FEB_VINOS/FEB_ING*100).toFixed(0)}%"></div></div>
+          <div style="min-width:110px;text-align:right;font-family:'Courier Prime',monospace;font-size:10px">
+            $${Math.round(FEB_VINOS/FEB_PAX/1000)}K/pax · <span style="color:var(--muted)">${(FEB_VINOS/FEB_ING*100).toFixed(0)}%</span>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;align-items:baseline">
+          <span style="font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:2px;color:var(--muted)">TICKET TOTAL / PAX</span>
+          <span style="font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--accent)">$${Math.round(FEB_TICKET/1000)}K</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:3px;color:var(--muted);margin-bottom:14px">ADOPCIÓN MARIDAJES</div>
+        ${[
+          ['Maridaje Catena',   129, 90000],
+          ['Maridaje Regional', 111, 70000],
+          ['Maridaje Del Somm',   7, 80000],
+          ['Maridaje Familia',    5, 95000],
+        ].map(([name, uds, precio]) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(180,130,70,0.08)">
+            <div>
+              <div style="font-size:11px">${name}</div>
+              <div style="font-family:'Courier Prime',monospace;font-size:8px;color:var(--muted)">${uds} pax · ${(uds/FEB_PAX*100).toFixed(0)}% adopción</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:'Courier Prime',monospace;font-size:11px;color:var(--accent)">$${(precio/1000).toFixed(0)}K/pax</div>
+              <div style="font-family:'Courier Prime',monospace;font-size:8px;color:var(--muted)">$${(uds*precio/1e6).toFixed(1)}M total</div>
+            </div>
+          </div>
+        `).join('')}
+        <div style="padding-top:10px;font-family:'Courier Prime',monospace;font-size:9px;color:var(--muted)">
+          57% de los pax eligieron algún maridaje
+        </div>
+      </div>
+    </div>
+  `;
+
+  // ── BLOQUE 2: Pax por noche ──
+  const maxPax = Math.max(...FEB_NOCHES_DATA.map(n => Math.round(n.ing/FEB_TICKET)));
+  document.getElementById('pax-por-noche').innerHTML = `
+    <table class="data-table">
+      <thead><tr>
+        <th>Noche</th>
+        <th class="r">Mesas</th>
+        <th class="r">Pax</th>
+        <th class="r">Pax/Mesa</th>
+        <th class="r">Ticket/Pax</th>
+        <th class="r">Revenue</th>
+        <th></th>
+      </tr></thead>
+      <tbody>
+        ${FEB_NOCHES_DATA.map(n => {
+          const pax = Math.round(n.ing / FEB_TICKET);
+          const paxMesa = (pax / n.mesas).toFixed(1);
+          const ticketPax = Math.round(n.ing / Math.max(pax,1) / 1000);
+          const dia = n.d.split(' ')[0];
+          const isWknd = dia === 'Vie' || dia === 'Sab';
+          const pct = (pax / maxPax * 100).toFixed(0);
+          return `<tr>
+            <td style="font-size:11px">${n.d}</td>
+            <td class="r">${n.mesas}</td>
+            <td class="r ${pax >= 25 ? 'pos' : pax >= 15 ? 'warn' : 'neg'}">${pax}</td>
+            <td class="r" style="color:var(--muted)">${paxMesa}</td>
+            <td class="r" style="font-family:'Courier Prime',monospace">$${ticketPax}K</td>
+            <td class="r">${fmt(n.ing)}</td>
+            <td style="width:80px">
+              <div style="height:3px;background:rgba(180,130,70,0.1)">
+                <div style="height:100%;width:${pct}%;background:${isWknd?'var(--accent)':'var(--earth)'}"></div>
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}
+        <tr class="total-row">
+          <td>TOTAL FEB</td>
+          <td class="r">${FEB_MESAS}</td>
+          <td class="r">${FEB_PAX}</td>
+          <td class="r">${(FEB_PAX/FEB_MESAS).toFixed(1)}</td>
+          <td class="r">$${Math.round(FEB_TICKET/1000)}K</td>
+          <td class="r">${fmt(FEB_ING)}</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:10px;font-family:'Courier Prime',monospace;font-size:9px;color:var(--muted)">
+      * Pax estimados por noche = Revenue noche ÷ ticket promedio Feb ($${Math.round(FEB_TICKET/1000)}K/pax)
+    </div>
+  `;
+
+  // ── BLOQUE 3: Estimación Dic/Ene (sin Maxirest) ──
+  document.getElementById('pax-estimados').innerHTML = `
+    <div class="alert warning" style="margin-bottom:16px">
+      <div class="alert-title">Datos estimados · Sin Maxirest de Dic/Ene</div>
+      Diciembre y Enero no tienen ventas por artículo disponibles. Los pax se estiman
+      dividiendo los ingresos por el ticket promedio real de Febrero ($${Math.round(FEB_TICKET/1000)}K/pax).
+      Son aproximaciones útiles para tendencia, no datos exactos.
+    </div>
+    <table class="data-table">
+      <thead><tr>
+        <th>Mes</th>
+        <th class="r">Ingresos P&L</th>
+        <th class="r">Pax estimados</th>
+        <th class="r">Noches est.</th>
+        <th class="r">Pax/noche est.</th>
+        <th>Fuente</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td>Nov '25</td>
+          <td class="r">${fmt(4790000)}</td>
+          <td class="r neg">~${Math.round(4790000/FEB_TICKET)}</td>
+          <td class="r">3</td>
+          <td class="r neg">~${Math.round(4790000/FEB_TICKET/3)}</td>
+          <td style="font-size:10px;color:var(--muted)">Estimado · pre-apertura</td>
+        </tr>
+        <tr>
+          <td>Dic '25</td>
+          <td class="r">${fmt(65662000)}</td>
+          <td class="r warn">~${Math.round(65662000/FEB_TICKET)}</td>
+          <td class="r">16</td>
+          <td class="r warn">~${Math.round(65662000/FEB_TICKET/16)}</td>
+          <td style="font-size:10px;color:var(--muted)">Estimado</td>
+        </tr>
+        <tr>
+          <td>Ene '26</td>
+          <td class="r">${fmt(86637275)}</td>
+          <td class="r warn">~${Math.round(86637275/FEB_TICKET)}</td>
+          <td class="r">20</td>
+          <td class="r warn">~${Math.round(86637275/FEB_TICKET/20)}</td>
+          <td style="font-size:10px;color:var(--muted)">Estimado</td>
+        </tr>
+        <tr style="background:rgba(200,136,42,0.04)">
+          <td><strong>Feb '26</strong></td>
+          <td class="r"><strong>${fmt(FEB_ING)}</strong></td>
+          <td class="r pos"><strong>${FEB_PAX}</strong></td>
+          <td class="r"><strong>${FEB_NOCHES}</strong></td>
+          <td class="r pos"><strong>${Math.round(FEB_PAX/FEB_NOCHES)}</strong></td>
+          <td style="font-size:10px;color:var(--green)">Maxirest · dato exacto</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+
+  // ── BLOQUE 4: chart pax/noche Feb ──
+  mkChart('c-pax-noches',{
+    type:'bar',
+    data:{
+      labels: FEB_NOCHES_DATA.map(n=>n.d.split(' ')[1].substring(0,5)),
+      datasets:[{
+        label:'Pax estimados',
+        data: FEB_NOCHES_DATA.map(n=>Math.round(n.ing/FEB_TICKET)),
+        backgroundColor: FEB_NOCHES_DATA.map(n=>{
+          const d = n.d.split(' ')[0];
+          return d==='Vie'||d==='Sab' ? 'rgba(200,136,42,0.5)' : 'rgba(139,99,64,0.4)';
+        }),
+        borderColor: FEB_NOCHES_DATA.map(n=>{
+          const d = n.d.split(' ')[0];
+          return d==='Vie'||d==='Sab' ? '#c8882a' : '#8b6340';
+        }),
+        borderWidth:1.5,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c=>' '+c.raw+' pax · '+fmt(FEB_NOCHES_DATA[c.dataIndex].ing)}}
+      },
+      scales:{
+        x:{grid:{color:GC},ticks:{color:'#8a7a60',font:{family:'Courier Prime',size:7},maxRotation:45}},
+        y:{grid:{color:GC},ticks:{color:'#8a7a60',font:{family:'Courier Prime',size:8}},title:{display:true,text:'Pax',color:'#8a7a60',font:{family:'Courier Prime',size:8}}}
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════════
+// TAB: OPORTUNIDADES
+// ════════════════════════════════════════════
+function buildOportunidades(){
+  const ops = [
+    {
+      urgencia:'CRÍTICO',color:'red',
+      titulo:'Comisiones tarjetas — 17.4% de ventas en Feb',
+      impacto:'$5–8M/mes de ahorro potencial',
+      detalle:'En Febrero las comisiones llegaron a $14.4M sobre $82.9M de ingresos (17.4%). El benchmark fine dining es 3–5% en tarjetas directas. Renegociar con el banco y revisar si toda la facturación se está procesando por el canal más costoso. El ítem "Comisiones MP/IIBB/Impues" ($8.1M en Feb) merece auditoría detallada.',
+      accion:'Solicitar auditoría desglosada de todos los conceptos bajo "Impuestos". Renegociar terminal con Fiserv/Prisma.'
+    },
+    {
+      urgencia:'CRÍTICO',color:'red',
+      titulo:'Nómina Diciembre = $33.2M sobre $65.7M de ingresos',
+      impacto:'Ajuste de plantel operativo vs días abiertos',
+      detalle:'En Diciembre la nómina representó el 50.6% de los ingresos vs 40.5% en Enero. El local abrió parcialmente en Nov–Dic pero mantuvo plantel completo. Identificar qué puestos pueden ser "eventuales" en noches de menor ocupación.',
+      accion:'Definir plantel mínimo para noches bajas (lun–mie) vs plantel completo (jue–sáb). Calcular saving potencial.'
+    },
+    {
+      urgencia:'IMPORTANTE',color:'orange',
+      titulo:'Food Cost Feb sube a 36.7% — revisar costeo de carnes',
+      impacto:'Potencial ahorro $2–3M/mes normalizando',
+      detalle:'El food cost saltó de 29.5% (Ene) a 36.7% (Feb). Las carnes representan el 47% de la materia prima en Feb ($14.2M). Puede ser variación de precios por inflación o cambio en el mix de compras. Verificar si el precio del menú fue actualizado en concordancia con la inflación de insumos.',
+      accion:'Auditar precios del frigorífico vs los de Enero. Actualizar pricing del menú si la inflación supera el ajuste del ticket.'
+    },
+    {
+      urgencia:'IMPORTANTE',color:'orange',
+      titulo:'Cortesías sin costificar — 43 pax en Febrero (precio $0)',
+      impacto:'Visibilidad completa del costo de adquisición',
+      detalle:'Los movimientos de stock de Maxirest muestran 74 unidades entregadas como cortesías por RRPP, Prensa y comercial. Son inversión legítima de posicionamiento, pero al no tener precio de costo cargado en el sistema, no aparecen en el análisis de rentabilidad real.',
+      accion:'Cargar costo estimado por menú en Maxirest. Registrar cortesías como "Marketing Cost" en el P&L para medir ROI real de prensa/RRPP.'
+    },
+    {
+      urgencia:'ESTRATÉGICO',color:'orange',
+      titulo:'Desarrollar noches de semana — actualmente 1–6 servicios',
+      impacto:'Potencial +$8–15M/mes adicionales',
+      detalle:'En Febrero, los lunes y martes tienen 2–9 mesas vs 12–25 del viernes/sábado. Si las noches de semana llegaran a 15 mesas promedio (de las actuales ~8), con ticket $186K/pax y ~2 pax/mesa, serían +$8–12M/mes sin aumentar la estructura.',
+      accion:'Propuesta de valor diferente para semana (maridaje exclusivo, formato más corto, precio de entrada menor). Activar canal corporativo.'
+    },
+    {
+      urgencia:'ESTRATÉGICO',color:'ok',
+      titulo:'Ticket promedio en ascenso — de $117K a $425K',
+      impacto:'Tendencia muy positiva a sostener',
+      detalle:'El ticket promedio por servicio creció sostenidamente. La "Selección del Chef" a $5.7M en 41 servicios = $140K promedio por persona estimado. Hay espacio para subir precios de maridajes y crear opciones premium (maridaje del sommelier, reserva de cave).',
+      accion:'Evaluar subir el Maridaje Familia (+15%) y crear un "Grand Maridaje" de alta gama. Proyectar efecto en rentabilidad.'
+    },
+  ];
+
+  document.getElementById('oportunidades-cards').innerHTML = ops.map(o=>`
+    <div class="alert ${o.color}" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="alert-title">${o.urgencia} · ${o.titulo}</div>
+        <span class="badge ${o.color}" style="white-space:nowrap;flex-shrink:0;margin-left:12px">${o.impacto}</span>
+      </div>
+      <p style="margin-top:6px;margin-bottom:8px">${o.detalle}</p>
+      <div style="font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:2px;color:${o.color==='red'?'var(--red)':o.color==='ok'?'var(--green)':'var(--accent)'}">
+        ▸ ACCIÓN: ${o.accion}
+      </div>
+    </div>
+  `).join('');
+
+  mkChart('c-oport-impact',{
+    type:'bar',
+    data:{
+      labels:['Comisiones\ntarjetas','Ajuste\nnómina','Food cost\ncarnes','Noches\nsemana','Subida\nticket'],
+      datasets:[{
+        label:'Impacto mensual estimado ($)',
+        data:[6500000, 4000000, 2500000, 10200000, 5000000],
+        backgroundColor:['rgba(194,90,74,0.5)','rgba(194,90,74,0.5)','rgba(200,136,42,0.5)','rgba(126,171,132,0.5)','rgba(126,171,132,0.5)'],
+        borderColor:['#c25a4a','#c25a4a','#c8882a','#7eab84','#7eab84'],
+        borderWidth:1.5,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:GC}},y:{grid:{color:GC},ticks:{color:'#8a7a60',font:{family:'Courier Prime',size:8},callback:v=>fmt(v)}}}
+    }
+  });
+}
+
+// ════════════════════════════════════════════
+// TAB ROUTER
+// ════════════════════════════════════════════
+const built = {};
+function goTab(id, el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  if(built[id]) return;
+  built[id] = true;
+  if(id==='ingresos') buildIngresos();
+  if(id==='egresos') buildEgresos();
+  if(id==='empleados') buildEmpleados();
+  if(id==='benchmarks') buildBenchmarks();
+  if(id==='paxanalysis') buildPaxAnalysis();
+  if(id==='oportunidades') buildOportunidades();
+}
+
+// INIT
+buildResumen();
+built['resumen'] = true;
+</script>
+</body>
+</html>
